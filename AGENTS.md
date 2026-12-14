@@ -17,8 +17,8 @@ zig build
 zig build examples
 
 # Build and run a specific example
-zig build showimage
-zig build facedetect
+zig build show_image
+zig build face_detection
 ```
 
 ### Testing
@@ -26,7 +26,7 @@ zig build facedetect
 # Run all tests
 zig build test
 
-# Download required ML models for tests (required before running tests)
+# Sync the pinned DNN models (Caffe, TensorFlow, test data) that DNN tests need
 devenv shell -- download-models
 ```
 
@@ -61,19 +61,19 @@ The codebase follows a modular structure mirroring OpenCV's organization:
 ### Module Structure Example
 ```zig
 // Typical module pattern
-const cv = @import("c_api.zig");
+const c = @import("c_api.zig");
 
 pub const MyType = struct {
-    ptr: *cv.C_MyType,
+    ptr: *c.MyType,
     
     pub fn init() !MyType {
-        const ptr = cv.C_MyType_New();
+        const ptr = c.MyType_New();
         if (ptr == null) return error.InitFailed;
         return .{ .ptr = ptr };
     }
     
     pub fn deinit(self: *MyType) void {
-        cv.C_MyType_Close(self.ptr);
+        c.MyType_Close(self.ptr);
     }
 };
 ```
@@ -83,10 +83,3 @@ pub const MyType = struct {
 - Zig 0.11.0 required (0.12.0 support in progress)
 - Limited by Zig's C ABI capabilities for struct passing
 - Some OpenCV modules not yet implemented (see `src/README.md` for status)
-
-## Testing Requirements
-
-DNN tests require pre-downloaded models. Run `devenv shell -- download-models` before testing to sync the pinned assets:
-- Caffe models for face detection
-- TensorFlow models for object detection
-- Test data files
